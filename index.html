@@ -150,7 +150,7 @@ body.mopen .mbtn i b:first-child{transform:translateY(4px) rotate(45deg)}body.mo
 .avbg img.on{opacity:.3}
 /* 3D mode */
 .avenues.is3d{height:100svh;overflow:hidden}
-.is3d .av-head{position:absolute;left:0;right:0;top:0;z-index:3;padding-top:96px;pointer-events:none;transition:opacity .5s}
+.is3d .av-head{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:3;padding-top:0;padding-bottom:0;pointer-events:none}
 .is3d .gates{position:absolute;inset:0;padding:0;perspective:1000px;perspective-origin:50% 55%;display:block}
 .is3d .world{position:absolute;inset:0;transform-style:preserve-3d}
 .is3d .gate{position:absolute;left:50%;top:57%;width:min(88vw,1120px);background:none;color:var(--fg);--a:var(--ac);border:1.5px solid currentColor;will-change:transform,opacity}
@@ -637,20 +637,29 @@ if(anim){
  G.ticker.add(()=>{sk*=.9;q(sk)});
 
  // AVENUES — travel down a 3D corridor of six worlds
- const sec=$('#avenues'),gates=$$('.gate'),N=gates.length,D=1300,cam={z:0};
+ const sec=$('#avenues'),gates=$$('.gate'),N=gates.length,D=1300,cam={z:0},trip={p:0};
  sec.classList.add('is3d');
  const fadeHead=$('#avhead'),bgs=$$('#avbg img');
- const render=()=>{let near=0,best=1e9;
+ // scroll budget in "units": an intro where the heading holds alone, then one unit per avenue with a dwell at each gate
+ const INTRO=1,LAST=.6,U=INTRO+(N-1)+LAST,ss=t=>t*t*(3-2*t);
+ const render=()=>{const u=trip.p*U-INTRO;let z,show;
+  if(u<0){z=500+u*900;show=G.utils.clamp(0,1,(u+.35)/.3)}
+  else{const i=Math.min(Math.floor(u),N-1),f=u-i,g=i>=N-1?0:(f<.45?0:ss((f-.45)/.55));z=500+(i+g)*D;show=1}
+  cam.z=z;let near=0,best=1e9;
   gates.forEach((g,i)=>{const rel=cam.z-i*D-500;const ab=Math.abs(rel);if(ab<best){best=ab;near=i}
-   let o=rel<0?G.utils.clamp(0,1,1-(-rel-200)/(D*2.2)):G.utils.clamp(0,1,1-rel/420);
-   g.style.transform=`translate(-50%,-50%) translateZ(${rel}px)`;g.style.opacity=o;g.style.visibility=o<.01?'hidden':'visible';g.style.pointerEvents=ab<300?'auto':'none'});
+   let o=rel<0?G.utils.clamp(0,1,1-(-rel-150)/(D*1.6)):G.utils.clamp(0,1,1-rel/420);o*=show;
+   g.style.transform=`translate(-50%,-50%) translateZ(${rel}px)`;g.style.opacity=o;g.style.visibility=o<.01?'hidden':'visible';g.style.pointerEvents=ab<300&&show>.9?'auto':'none'});
   if(near!==render.k){render.k=near;bgs.forEach((b,j)=>b.classList.toggle('on',j===near))}
-  const w=worlds[near];sec.style.setProperty('--bg',w.bg);sec.style.setProperty('--fg',w.fg);sec.style.setProperty('--ac',w.ac);
-  $('#hudn').textContent=`Avenue 0${near+1} / 0${N}`;$('#hudt').textContent=w.t;$('#hudb').style.transform=`scaleX(${cam.z/(D*(N-1)+500)})`;
-  fadeHead.style.opacity=G.utils.clamp(0,1,1-cam.z/500);
+  const w=u<-.15?{bg:C.paper,fg:C.graph,ac:C.coral}:worlds[near];
+  sec.style.setProperty('--bg',w.bg);sec.style.setProperty('--fg',w.fg);sec.style.setProperty('--ac',w.ac);
+  if(u<-.15)bgs.forEach(b=>b.classList.remove('on')),render.k=-1;
+  $('#hudn').textContent=`Avenue 0${near+1} / 0${N}`;$('#hudt').textContent=worlds[near].t;$('#hudb').style.transform=`scaleX(${G.utils.clamp(0,1,(u+0)/(N-1+LAST))})`;
+  // heading: holds centred and readable, then lifts away as the first avenue arrives
+  const h=G.utils.clamp(0,1,(u+.45)/.4);
+  fadeHead.style.opacity=1-h;fadeHead.style.transform=`translateY(calc(-50% - ${h*120}px)) scale(${1-h*.08})`;
   const dsh=$('#dash');dsh&&(dsh.style.strokeDashoffset=-cam.z*.4)};
- cam.z=0;render();
- G.to(cam,{z:D*(N-1)+500,ease:'none',onUpdate:render,scrollTrigger:{trigger:sec,start:'top top',end:'+='+(N*90)+'%',pin:true,scrub:1}});
+ render();
+ G.to(trip,{p:1,ease:'none',onUpdate:render,scrollTrigger:{trigger:sec,start:'top top',end:'+='+Math.round(U*120)+'%',pin:true,scrub:1}});
 
  // METHOD — the road draws itself, stops light up as you reach them
  ST.create({trigger:rw,start:'top 60%',end:'bottom 60%',scrub:1,onUpdate:s=>{rw._p=s.progress;roadPath&&(roadPath.style.strokeDashoffset=roadLen*(1-s.progress));stops.forEach((st,k)=>st.classList.toggle('on',s.progress>=(k+.5)/4-.04))}});
