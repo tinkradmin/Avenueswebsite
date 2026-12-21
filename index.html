@@ -156,10 +156,6 @@ body.mopen .mbtn i b:first-child{transform:translateY(4px) rotate(45deg)}body.mo
 .is3d .gate{position:absolute;left:50%;top:57%;width:min(88vw,1120px);background:none;color:var(--fg);--a:var(--ac);border:1.5px solid currentColor;will-change:transform,opacity}
 .floor{position:absolute;inset:0;display:none;pointer-events:none}
 .is3d .floor{display:block}
-.hud{display:none;position:absolute;left:clamp(16px,4vw,48px);right:clamp(16px,4vw,48px);bottom:22px;z-index:4;justify-content:space-between;font-size:13px;font-weight:600}
-.is3d .hud{display:flex}
-.hud .bar{flex:1;max-width:260px;height:2px;background:currentColor;opacity:.25;margin:auto 16px;position:relative}
-.hud .bar i{position:absolute;inset:0;background:currentColor;transform-origin:left;transform:scaleX(0);opacity:1}
 @media(max-width:760px){.gate{grid-template-columns:minmax(0,1fr);gap:18px}.gate figure{order:-1;margin:0;aspect-ratio:16/10}.gate .art{width:84px;top:-26px;right:-8px}.is3d .gate{top:58%;padding:20px}.is3d .gate p.d,.is3d .gate ul{display:none}.is3d .gate h3{font-size:clamp(32px,9vw,48px)}}
 </style>
 <section class="avenues" id="avenues" aria-label="What we do">
@@ -171,7 +167,6 @@ body.mopen .mbtn i b:first-child{transform:translateY(4px) rotate(45deg)}body.mo
   <div class="avbg" id="avbg" aria-hidden="true"></div>
   <svg class="floor" id="floor" aria-hidden="true"></svg>
   <div class="gates" id="gates"><div class="world" id="world"></div></div>
-  <div class="hud" aria-hidden="true"><span id="hudn">Avenue 01 / 06</span><span class="bar"><i id="hudb"></i></span><span id="hudt">Brand Storytelling</span></div>
 </section>
 
 <!-- CHAPTER 4 — METHOD: one winding road -->
@@ -653,7 +648,6 @@ if(anim){
   const w=u<-.15?{bg:C.paper,fg:C.graph,ac:C.coral}:worlds[near];
   sec.style.setProperty('--bg',w.bg);sec.style.setProperty('--fg',w.fg);sec.style.setProperty('--ac',w.ac);
   if(u<-.15)bgs.forEach(b=>b.classList.remove('on')),render.k=-1;
-  $('#hudn').textContent=`Avenue 0${near+1} / 0${N}`;$('#hudt').textContent=worlds[near].t;$('#hudb').style.transform=`scaleX(${G.utils.clamp(0,1,(u+0)/(N-1+LAST))})`;
   // heading: holds centred and readable, then lifts away as the first avenue arrives
   const h=G.utils.clamp(0,1,(u+.45)/.4);
   fadeHead.style.opacity=1-h;fadeHead.style.transform=`translateY(calc(-50% - ${h*120}px)) scale(${1-h*.08})`;
