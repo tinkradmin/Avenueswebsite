@@ -628,7 +628,7 @@ setTimeout(route,0);
 
 /* ---------- motion ---------- */
 if(anim){
- G.registerPlugin(ST);
+ G.registerPlugin(ST);ST.config({ignoreMobileResize:true});
  if(window.Lenis){lenis=new Lenis({lerp:.085});lenis.on('scroll',ST.update);G.ticker.add(t=>lenis.raf(t*1000));G.ticker.lagSmoothing(0)}
  $('#hero').classList.add('anim');
 
@@ -674,7 +674,7 @@ if(anim){
   else{const i=Math.min(Math.floor(u),N-1),f=u-i,g=i>=N-1?0:(f<.45?0:ss((f-.45)/.55));z=500+(i+g)*D;show=1}
   cam.z=z;let near=0,best=1e9;
   gates.forEach((g,i)=>{const rel=cam.z-i*D-500;const ab=Math.abs(rel);if(ab<best){best=ab;near=i}
-   let o=rel<0?G.utils.clamp(0,1,1-(-rel-150)/(D*1.6)):G.utils.clamp(0,1,1-rel/420);o*=show;
+   let o=rel<0?G.utils.clamp(0,1,1-(-rel-150)/(D*.62)):G.utils.clamp(0,1,1-rel/420);o*=show;
    g.style.transform=`translate(-50%,-50%) translateZ(${rel}px)`;g.style.opacity=o;g.style.visibility=o<.01?'hidden':'visible';g.style.pointerEvents=ab<300&&show>.9?'auto':'none'});
   if(near!==render.k){render.k=near;bgs.forEach((b,j)=>b.classList.toggle('on',j===near))}
   const w=u<-.15?{bg:C.paper,fg:C.graph,ac:C.coral}:worlds[near];
@@ -706,7 +706,7 @@ if(anim){
 
  addEventListener('load',()=>ST.refresh());
  document.fonts&&document.fonts.ready.then(()=>{lockType();ST.refresh()});
- let rsz;addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{lockType();ST.refresh()},250)});
+ let rsz,lastW=innerWidth;addEventListener('resize',()=>{if(innerWidth===lastW)return;lastW=innerWidth;clearTimeout(rsz);rsz=setTimeout(()=>{lockType();ST.refresh()},250)});
 }
 }
 </script>
