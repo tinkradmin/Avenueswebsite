@@ -124,7 +124,7 @@ body.mopen .mbtn i b:first-child{transform:translateY(4px) rotate(45deg)}body.mo
 </style>
 <div class="marq" aria-hidden="true"><div id="mq"></div></div>
 
-<!-- CHAPTER 3 — THE AVENUES: six worlds arriving along a wavy road -->
+<!-- CHAPTER 3 — THE AVENUES: a 3D corridor of six worlds -->
 <style>
 .avenues{position:relative;background:var(--bg,var(--paper));color:var(--fg,var(--graph));transition:background .7s,color .7s}
 .av-head{padding:120px 0 60px}
@@ -147,33 +147,23 @@ body.mopen .mbtn i b:first-child{transform:translateY(4px) rotate(45deg)}body.mo
 .is3d .avbg{display:block}
 .avbg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.12);filter:blur(8px) saturate(1.1);transition:opacity 1s}
 .avbg img.on{opacity:.3}
-/* Path mode: heading holds on the left, each avenue glides in from the right along a wavy road */
+/* 3D mode */
 .avenues.is3d{height:100svh;overflow:hidden}
-.is3d .av-head{position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:3;margin:0;padding:0 0 0 clamp(16px,4vw,48px);width:min(36vw,500px);pointer-events:none}
-.is3d .av-head h2{font-size:clamp(40px,4.6vw,78px);margin-top:0}
-.is3d .gates{position:absolute;inset:0;padding:0;display:block}
-.is3d .world{position:absolute;inset:0}
-.is3d .gate{position:absolute;left:0;top:0;width:min(54vw,720px);display:block;padding:clamp(20px,2.4vw,32px);background:none;color:var(--fg);--a:var(--ac);border:1.5px solid currentColor;will-change:transform,opacity}
-.is3d .gate figure{margin:0 0 18px;aspect-ratio:2/1;transform:none}
-.is3d .gate h3{font-size:clamp(30px,3.4vw,56px);margin:0 0 6px;max-width:none}
-.is3d .gate .from{font-size:clamp(18px,1.8vw,26px)}
-.is3d .gate p.d{margin-top:10px;font-size:15px}
-.is3d .gate ul{margin-top:14px}
-.route{position:absolute;inset:0;display:none;pointer-events:none}
-.is3d .route{display:block}
-@media(max-height:820px){.is3d .gate ul{display:none}}
-@media(max-height:700px){.is3d .gate p.d{display:none}}
-@media(max-width:760px){.gate{grid-template-columns:minmax(0,1fr);gap:18px}.gate figure{order:-1;margin:0;aspect-ratio:16/10}.gate .art{width:84px;top:-26px;right:-8px}
- .is3d .av-head{top:78px;transform:none;width:auto;padding:0 16px}.is3d .av-head h2{font-size:clamp(28px,8vw,40px)}.is3d .av-head p{display:none}
- .is3d .gate{width:min(88vw,460px);padding:16px}.is3d .gate figure{aspect-ratio:16/9;margin-bottom:12px}.is3d .gate p.d,.is3d .gate ul{display:none}.is3d .gate h3{font-size:clamp(26px,7.4vw,38px)}}
+.is3d .av-head{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:3;padding-top:0;padding-bottom:0;pointer-events:none}
+.is3d .gates{position:absolute;inset:0;padding:0;perspective:1000px;perspective-origin:50% 55%;display:block}
+.is3d .world{position:absolute;inset:0;transform-style:preserve-3d}
+.is3d .gate{position:absolute;left:50%;top:57%;width:min(88vw,1120px);background:none;color:var(--fg);--a:var(--ac);border:1.5px solid currentColor;will-change:transform,opacity}
+.floor{position:absolute;inset:0;display:none;pointer-events:none}
+.is3d .floor{display:block}
+@media(max-width:760px){.gate{grid-template-columns:minmax(0,1fr);gap:18px}.gate figure{order:-1;margin:0;aspect-ratio:16/10}.gate .art{width:84px;top:-26px;right:-8px}.is3d .gate{top:58%;padding:20px}.is3d .gate p.d,.is3d .gate ul{display:none}.is3d .gate h3{font-size:clamp(32px,9vw,48px)}}
 </style>
 <section class="avenues" id="avenues" aria-label="What we do">
   <div class="wrap av-head" id="avhead">
     <h2 class="big">Six avenues. One destination: a story people remember.</h2>
-    <p>Scroll to follow the road. Every world has its own colour, motion and voice.</p>
+    <p>Scroll to travel down each avenue. Every world has its own colour, motion and voice.</p>
   </div>
   <div class="avbg" id="avbg" aria-hidden="true"></div>
-  <svg class="route" id="route" aria-hidden="true"></svg>
+  <svg class="floor" id="floor" aria-hidden="true"></svg>
   <div class="gates" id="gates"><div class="world" id="world"></div></div>
 </section>
 
@@ -566,6 +556,13 @@ const drawRoad=()=>{const w=road.clientWidth,h=road.clientHeight,vx=w/2,vy=h*.5;
  for(let i=-6;i<=6;i++){road.append(el('line',{x1:vx,y1:vy,x2:vx+i*w*.22,y2:h,stroke:i?C.graph:C.coral,'stroke-opacity':i?.16:.9,'stroke-width':i?1:2}))}
  for(let i=-6;i<=6;i++){road.append(el('line',{x1:vx,y1:vy,x2:vx+i*w*.22,y2:0,stroke:C.graph,'stroke-opacity':.08}))}};
 const roadRO=new ResizeObserver(drawRoad);roadRO.observe(road);
+// corridor floor
+const floor=$('#floor');
+const drawFloor=()=>{const w=floor.clientWidth,h=floor.clientHeight,vx=w/2,vy=h*.55;floor.setAttribute('viewBox',`0 0 ${w} ${h}`);floor.innerHTML='';
+ [-3,-2,-1,1,2,3].forEach(i=>floor.append(el('line',{x1:vx,y1:vy,x2:vx+i*w*.4,y2:h,stroke:'currentColor','stroke-opacity':.22})));
+ [-3,-2,-1,1,2,3].forEach(i=>floor.append(el('line',{x1:vx,y1:vy,x2:vx+i*w*.4,y2:0,stroke:'currentColor','stroke-opacity':.1})));
+ floor.append(el('line',{id:'dash',x1:vx,y1:vy,x2:vx,y2:h,stroke:'currentColor','stroke-width':3,'stroke-dasharray':'26 22','stroke-opacity':.6}))};
+const floorRO=new ResizeObserver(drawFloor);floorRO.observe(floor);
 // method road
 const rw=$('#rw'),rs=$('#rsvg'),stops=$$('.stop');let roadPath=null,roadLen=0;
 const drawMethod=()=>{const w=rw.clientWidth,h=rw.clientHeight,nar=w<700,cx=nar?32:w/2,a=nar?0:Math.min(w*.3,320);rs.setAttribute('viewBox',`0 0 ${w} ${h}`);rs.innerHTML='';
@@ -637,36 +634,27 @@ if(anim){
  G.ticker.add(()=>{sk*=.9;q(sk)});
 
  // AVENUES — travel down a 3D corridor of six worlds
- const sec=$('#avenues'),gates=$$('.gate'),N=gates.length,trip={p:0},route=$('#route');
+ const sec=$('#avenues'),gates=$$('.gate'),N=gates.length,D=1300,cam={z:0},trip={p:0};
  sec.classList.add('is3d');
- const bgs=$$('#avbg img');
- // scroll budget in units: the first avenue arrives, then one unit per avenue with a dwell at each
+ const fadeHead=$('#avhead'),bgs=$$('#avbg img');
+ // scroll budget in "units": an intro where the heading holds alone, then one unit per avenue with a dwell at each gate
  const INTRO=1,LAST=.6,U=INTRO+(N-1)+LAST,ss=t=>t*t*(3-2*t);
- // position on the road for t in [-1,1]: -1 = below the screen on the right, 0 = resting, 1 = gone above
- let W=innerWidth,H=innerHeight;
- const pos=t=>{const nar=W<760,rx=nar?W/2:W*.68,ry=nar?H*.6:H*.52,A=nar?W*.08:W*.06;
-  const x=rx+A*(1-Math.cos(t*Math.PI*1.5))+(t<0?t*t*W*(nar?.12:.2):0),y=ry-t*H*1.08;
-  const dx=A*Math.PI*1.5*Math.sin(t*Math.PI*1.5)+(t<0?2*t*W*(nar?.12:.2):0);
-  return [x,y,Math.atan2(dx,H*1.08)*57.3*.35]};
- const drawRoute=()=>{W=sec.clientWidth;H=sec.clientHeight;route.setAttribute('viewBox',`0 0 ${W} ${H}`);route.innerHTML='';
-  let d='';for(let t=-1.2;t<=1.21;t+=.02){const [x,y]=pos(t);d+=(d?' L':'M')+x.toFixed(1)+' '+y.toFixed(1)}
-  route.append(el('path',{d,fill:'none',stroke:'currentColor','stroke-opacity':.18,'stroke-width':56,'stroke-linecap':'round'}));
-  route.append(el('path',{id:'rdash',d,fill:'none',stroke:'currentColor','stroke-opacity':.55,'stroke-width':2,'stroke-dasharray':'18 16'}));
-  render()};
- const render=()=>{const u=trip.p*U-INTRO;let e;
-  if(u<0)e=u;else{const i=Math.min(Math.floor(u),N-1),f=u-i;e=i+(i>=N-1?0:(f<.45?0:ss((f-.45)/.55)))}
-  const near=G.utils.clamp(0,N-1,Math.round(e));
-  gates.forEach((g,i)=>{const t=e-i,at=Math.abs(t);
-   if(at>1.2){g.style.visibility='hidden';g.style.opacity=0;return}
-   const [x,y,r]=pos(t),o=G.utils.clamp(0,1,(W<760&&t>0)?1-t*3:1.3-at*1.2),sc=1-Math.min(at,1)*.1;
-   g.style.visibility='visible';g.style.opacity=o;g.style.pointerEvents=at<.2?'auto':'none';
-   g.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) rotate(${r}deg) scale(${sc})`});
+ const render=()=>{const u=trip.p*U-INTRO;let z,show;
+  if(u<0){z=500+u*900;show=G.utils.clamp(0,1,(u+.35)/.3)}
+  else{const i=Math.min(Math.floor(u),N-1),f=u-i,g=i>=N-1?0:(f<.45?0:ss((f-.45)/.55));z=500+(i+g)*D;show=1}
+  cam.z=z;let near=0,best=1e9;
+  gates.forEach((g,i)=>{const rel=cam.z-i*D-500;const ab=Math.abs(rel);if(ab<best){best=ab;near=i}
+   let o=rel<0?G.utils.clamp(0,1,1-(-rel-150)/(D*1.6)):G.utils.clamp(0,1,1-rel/420);o*=show;
+   g.style.transform=`translate(-50%,-50%) translateZ(${rel}px)`;g.style.opacity=o;g.style.visibility=o<.01?'hidden':'visible';g.style.pointerEvents=ab<300&&show>.9?'auto':'none'});
   if(near!==render.k){render.k=near;bgs.forEach((b,j)=>b.classList.toggle('on',j===near))}
-  const w=u<-.5?{bg:C.paper,fg:C.graph,ac:C.coral}:worlds[near];
-  if(u<-.5&&render.k!==-1){render.k=-1;bgs.forEach(b=>b.classList.remove('on'))}
+  const w=u<-.15?{bg:C.paper,fg:C.graph,ac:C.coral}:worlds[near];
   sec.style.setProperty('--bg',w.bg);sec.style.setProperty('--fg',w.fg);sec.style.setProperty('--ac',w.ac);
-  const rd=$('#rdash');rd&&(rd.style.strokeDashoffset=e*-120)};
- const routeRO=new ResizeObserver(drawRoute);routeRO.observe(sec);
+  if(u<-.15)bgs.forEach(b=>b.classList.remove('on')),render.k=-1;
+  // heading: holds centred and readable, then lifts away as the first avenue arrives
+  const h=G.utils.clamp(0,1,(u+.45)/.4);
+  fadeHead.style.opacity=1-h;fadeHead.style.transform=`translateY(calc(-50% - ${h*120}px)) scale(${1-h*.08})`;
+  const dsh=$('#dash');dsh&&(dsh.style.strokeDashoffset=-cam.z*.4)};
+ render();
  G.to(trip,{p:1,ease:'none',onUpdate:render,scrollTrigger:{trigger:sec,start:'top top',end:'+='+Math.round(U*120)+'%',pin:true,scrub:1}});
 
  // METHOD — the road draws itself, stops light up as you reach them
